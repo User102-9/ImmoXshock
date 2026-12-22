@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ImmoxShock Sites</title>
+<style>
+  :root{
+    --bg-a: #151515;
+    --bg-b: #070707;
+    --text: #ffffff;
+    --muted: #b5b5b5;
+    --surface: rgba(22, 22, 22, 0.94);
+    --surface-border: rgba(255, 255, 255, 0.16);
+    --row-bg: rgba(255, 255, 255, 0.05);
+    --row-border: rgba(255, 255, 255, 0.12);
+    --card-bg: rgba(20, 20, 20, 0.86);
+    --card-border: rgba(255, 255, 255, 0.15);
+    --card-hover: rgba(255, 255, 255, 0.06);
+    --panel-bg: rgba(20, 20, 20, 0.80);
+    --panel-inner: rgba(28, 28, 28, 0.78);
+    --panel-border: rgba(255, 255, 255, 0.14);
+    --btn-bg: rgba(255, 255, 255, 0.08);
+    --btn-hover: rgba(255, 255, 255, 0.18);
+    --btn-border: rgba(255, 255, 255, 0.24);
+    --dark-pill-bg: #ffffff;
+    --dark-pill-text: #0a0a0a;
+    --pill-active-bg: #ffffff;
+    --pill-active-text: #0a0a0a;
+    --slider-track: rgba(255, 255, 255, 0.24);
+    --slider-thumb: #60a5fa;
+    --toggle-on: #2563eb;
+  }
+
+  [data-site-theme="light"]{
+    --bg-a: #ffffff;
+    --bg-b: #ffffff;
+    --text: #0a0a0a;
+    --muted: #4a4a4a;
+    --surface: rgba(255, 255, 255, 0.94);
+    --surface-border: rgba(0, 0, 0, 0.16);
+    --row-bg: rgba(244, 244, 244, 0.85);
+    --row-border: rgba(0, 0, 0, 0.12);
+    --card-bg: rgba(255, 255, 255, 0.90);
+    --card-border: rgba(0, 0, 0, 0.15);
+    --card-hover: rgba(0, 0, 0, 0.03);
+    --panel-bg: rgba(235, 235, 235, 0.55);
+    --panel-inner: rgba(255, 255, 255, 0.75);
+    --panel-border: rgba(0, 0, 0, 0.14);
+    --btn-bg: rgba(255, 255, 255, 0.80);
+    --btn-hover: rgba(0, 0, 0, 0.08);
+    --btn-border: rgba(0, 0, 0, 0.26);
+    --dark-pill-bg: #171717;
+    --dark-pill-text: #ffffff;
+    --pill-active-bg: #141414;
+    --pill-active-text: #ffffff;
+    --slider-track: rgba(0, 0, 0, 0.20);
+    --slider-thumb: #2563eb;
+    --toggle-on: #1d4ed8;
+  }
+
+  *{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body{
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    background: radial-gradient(circle at 50% 18%, var(--bg-a), var(--bg-b));
+    transition: background 0.35s ease, color 0.3s ease;
+  }
+
+  body[data-site-theme="light"]{
+    background: #ffffff;
+  }
+
+  body[data-site-theme="dark"]{
+    background: radial-gradient(circle at 50% 18%, #151515, #070707);
+  }
+
+  #starCanvas{
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ============================================================
+     ENTRY GATE — "ENTER DASHBOARD"
+     ============================================================ */
+  .gate{
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(255, 190, 0, 0.06), transparent 42%),
+      radial-gradient(circle at 50% 50%, rgba(10, 10, 10, 0.25), rgba(5, 5, 5, 0.72));
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    transition:
+      opacity 0.65s ease,
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.65s ease,
+      visibility 0s linear 0.7s;
+  }
+
+  body.entered .gate{
+    opacity: 0;
+    transform: scale(1.1);
+    filter: blur(10px);
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .gate-flash{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 55%, rgba(255, 220, 120, 0.95), rgba(255, 150, 0, 0.35) 30%, transparent 65%);
+    transform: scale(0.2);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+  }
+
+  .gate.entering .gate-flash{
+    opacity: 1;
+    transform: scale(3.2);
+  }
+
+  .gate-inner{
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    max-width: 620px;
+    animation: gateFloat 5s ease-in-out infinite;
+  }
+
+  body.entered .gate-inner{
+    transform: translateY(-14px) scale(0.94);
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes gateFloat{
+    0%, 100%{ transform: translateY(0); }
+    50%{ transform: translateY(-8px); }
+  }
+
+  .gate-pill{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f5f5f5;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    backdrop-filter: blur(10px);
+  }
+
+  .gate-pill::before{
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ffb700;
+    box-shadow: 0 0 10px #ffb700, 0 0 22px #ff9500;
+    animation: pillBlink 1.8s ease-in-out infinite;
+  }
+
+  @keyframes pillBlink{
+    0%, 100%{ opacity: 1; }
+    50%{ opacity: 0.35; }
+  }
+
+  .gate-title{
+    position: relative;
+    font-family: "Impact", "Haettenschweiler", "Arial Narrow Bold", "Arial Black", sans-serif;
+    font-size: clamp(2.9rem, 9.4vw, 6.6rem);
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.015em;
+    line-height: 0.9;
+    background: linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #fff3c4 22%,
+      #ffd54a 46%,
+      #ff9d00 72%,
+      #8f5200 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 214, 110, 0.28);
+    filter:
+      drop-shadow(0 4px 0 rgba(0, 0, 0, 0.55))
+      drop-shadow(0 0 26px rgba(255, 180, 0, 0.35))
+      drop-shadow(0 0 70px rgba(255, 140, 0, 0.18));
+    padding-left: 0.04em;
+  }
+
+  .gate-title .slash{
+    display: inline-block;
+    transform: skewX(-18deg);
+    opacity: 0.65;
+    padding: 0 0.04em;
+  }
+
+  .gate-sub{
+    font-family: Georgia, "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: clamp(0.78rem, 1.7vw, 1.08rem);
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: none;
+    color: #d6d6d6;
+    padding-left: 0.18em;
+  }
+
+  .enter-btn{
+    position: relative;
+    overflow: hidden;
+    margin-top: 10px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    padding: 17px 36px 17px 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 200, 60, 0.55);
+    background: linear-gradient(180deg, #ffffff, #e7e7e7);
+    color: #0a0a0a;
+    cursor: pointer;
+    box-shadow: 0 10px 34px rgba(255, 170, 0, 0.22), 0 0 0 0 rgba(255, 190, 0, 0.55);
+    transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.2s ease;
+  }
+
+  .enter-btn::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.85) 48%, transparent 72%);
+    transform: translateX(-130%);
+    transition: transform 0.65s ease;
+  }
+
+  .enter-btn::after{
+    content: "▸";
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.85rem;
+    opacity: 0.7;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .enter-btn:hover{
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 14px 44px rgba(255, 170, 0, 0.34), 0 0 0 7px rgba(255, 190, 0, 0.14);
+  }
+
+  .enter-btn:hover::before{
+    transform: translateX(130%);
+  }
+
+  .enter-btn:hover::after{
+    transform: translateY(-50%) translateX(3px);
+    opacity: 1;
+  }
+
+  .enter-btn:active{
+    transform: translateY(0) scale(0.99);
+  }
+
+  .gate-note{
+    font-family: Georgia, "Times New Roman", Times, serif;
+    font-style: italic;
+    font-size: 0.72rem;
+    color: #8f8f8f;
+    letter-spacing: 0.08em;
+  }
+
+  /* Dashboard entrance state */
+  .ui-layer{
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 90px;
+    opacity: 0;
+    transform: scale(0.965) translateY(20px);
+    transition:
+      opacity 0.7s ease 0.08s,
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+  }
+
+  body.entered .ui-layer{
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Top-right compact action buttons */
+  .top-actions{
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    z-index: 30;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn-small{
+    font-family: inherit;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--text);
+    cursor: pointer;
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: background 0.2s ease, transform 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-small:hover{
+    background: var(--btn-hover);
+    transform: translateY(-1px);
+  }
+
+  /* Hero title and subtitle */
+  .hero{
+    margin-top: 6.5vh;
+    text-align: center;
+    padding: 0 20px;
+    user-select: none;
+  }
+
+  .hero h1{
+    font-size: clamp(2.3rem, 6.8vw, 5.1rem);
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    color: var(--text);
+    transition: color 0.3s ease;
+  }
+
+  .hero .subtitle{
+    margin-top: 0.9rem;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: clamp(0.66rem, 1.4vw, 0.92rem);
+    font-weight: 800;
+    letter-spacing: 0.56em;
+    text-transform: lowercase;
+    color: var(--muted);
+    padding-left: 0.56em;
+    transition: color 0.3s ease;
+  }
+
+  /* ============================================================
+     SITES SECTION
+     ============================================================ */
+  .section-wrap{
+    width: min(1060px, 92vw);
+    margin-top: 44px;
+  }
+
+  .section-heading{
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .section-heading h2{
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .section-heading p{
+    margin-top: 6px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .sites-grid{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .site-card{
+    text-decoration: none;
+    color: var(--text);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+  }
+
+  .site-card.is-broken{
+    cursor: default;
+  }
+
+  .site-card:hover{
+    transform: translateY(-3px);
+    background: var(--card-hover);
+    border-color: var(--btn-border);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  }
+
+  .site-card.is-broken:hover{
+    transform: none;
+  }
+
+  .site-card-top{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .site-tag{
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--row-border);
+    background: var(--row-bg);
+    color: var(--muted);
+  }
+
+  .site-status{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #4ade80;
+  }
+
+  [data-site-theme="light"] .site-status{
+    color: #15803d;
+  }
+
+  .site-status::before{
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .site-status.broken{
+    color: #f59e0b;
+  }
+
+  [data-site-theme="light"] .site-status.broken{
+    color: #b45309;
+  }
+
+  /* ============================================================
+     SITE GIF BOX (ImmoxShock GIF)
+     ============================================================ */
+  .site-visual{
+    position: relative;
+    width: 100%;
+    height: 124px;
+    border-radius: 11px;
+    overflow: hidden;
+    margin-top: 12px;
+    background: #000000;
+    border: 1px solid rgba(255, 200, 40, 0.20);
+    display: grid;
+    place-items: center;
+  }
+
+  .site-visual img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .site-title{
+    font-size: 1.12rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-top: 10px;
+  }
+
+  .site-desc{
+    font-size: 0.76rem;
+    line-height: 1.42;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  .site-actions{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .site-launch{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+
+  .site-card:hover .site-launch{
+    background: var(--btn-hover);
+  }
+
+  .site-launch.disabled{
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .site-card.is-broken:hover .site-launch.disabled{
+    background: var(--btn-bg);
+  }
+
+  .site-discord{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--row-border);
+    background: transparent;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .site-discord:hover{
+    background: var(--row-bg);
+    color: var(--text);
+  }
+
+  /* ============================================================
+     TUTORIALS & METHODS PANEL
+     ============================================================ */
+  .panel-outer{
+    width: min(1060px, 92vw);
+    margin-top: 34px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    padding: 18px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .panel-box{
+    background: var(--panel-inner);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-box-header{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--row-border);
+  }
+
+  .panel-icon{
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--row-border);
+    background: var(--row-bg);
+    display: grid;
+    place-items: center;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+
+  .panel-icon svg{
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .panel-box-header h3{
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .tutorial-list{
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tutorial-row{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--row-border);
+    text-decoration: none;
+    color: var(--text);
+    transition: background 0.18s ease;
+    cursor: pointer;
+  }
+
+  .tutorial-row:last-child{
+    border-bottom: none;
+  }
+
+  .tutorial-row:hover{
+    background: var(--row-bg);
+  }
+
+  .tutorial-info h4{
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+
+  .tutorial-info p{
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .tutorial-arrow{
+    font-size: 0.9rem;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .methods-body{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px 24px;
+    gap: 16px;
+  }
+
+  .methods-body p{
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 320px;
+  }
+
+  .methods-buttons{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(270px, 100%);
+  }
+
+  .btn-dark-pill{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 11px;
+    border: none;
+    background: var(--dark-pill-bg);
+    color: var(--dark-pill-text);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+
+  .btn-dark-pill:hover{
+    transform: translateY(-1px);
+    opacity: 0.92;
+  }
+
+  .btn-outline-pill{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 11px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+
+  .btn-outline-pill:hover{
+    background: var(--btn-hover);
+    transform: translateY(-1px);
+  }
+
+  /* ============================================================
+     SETTINGS POPUP
+     ============================================================ */
+  .settings-backdrop{
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .settings-backdrop.open{
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .settings-modal{
+    width: min(980px, 96vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 14px;
+    padding: 22px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+    transform: translateY(10px) scale(0.98);
+    transition: transform 0.2s ease;
+  }
+
+  .settings-backdrop.open .settings-modal{
+    transform: translateY(0) scale(1);
+  }
+
+  .settings-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 4px;
+  }
+
+  .settings-header h2{
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .close-btn{
+    background: transparent;
+    border: 1px solid var(--btn-border);
+    color: var(--text);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.95rem;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s ease;
+  }
+
+  .close-btn:hover{
+    background: var(--btn-hover);
+  }
+
+  .settings-list{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .setting-row{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 16px;
+    border-radius: 9px;
+    background: var(--row-bg);
+    border: 1px solid var(--row-border);
+  }
+
+  .setting-left{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .setting-label{
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .setting-value{
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    min-width: 42px;
+  }
+
+  .segmented{
+    display: inline-flex;
+    border: 1px solid var(--btn-border);
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.16);
+  }
+
+  .segmented button{
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding: 5px 13px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .segmented button.active{
+    background: var(--pill-active-bg);
+    color: var(--pill-active-text);
+  }
+
+  .swatches{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .swatch{
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  .swatch:hover{
+    transform: scale(1.12);
+  }
+
+  .swatch.selected{
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text);
+  }
+
+  .swatch.auto{
+    background: linear-gradient(135deg, #141414 50%, #ffffff 50%);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+  }
+
+  .swatch.rainbow{
+    background: conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #ec4899, #ef4444);
+  }
+
+  input[type="range"]{
+    -webkit-appearance: none;
+    appearance: none;
+    width: min(260px, 44vw);
+    height: 4px;
+    border-radius: 999px;
+    background: var(--slider-track);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--slider-thumb);
+    border: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-moz-range-thumb{
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--slider-thumb);
+    border: none;
+    cursor: pointer;
+  }
+
+  .toggle{
+    position: relative;
+    width: 44px;
+    height: 24px;
+    border-radius: 999px;
+    background: rgba(120, 120, 120, 0.45);
+    border: 1px solid var(--btn-border);
+    cursor: pointer;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .toggle::after{
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #141414;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .toggle.on{
+    background: var(--toggle-on);
+  }
+
+  .toggle.on::after{
+    transform: translateX(20px);
+    background: #ffffff;
+  }
+
+  /* ============================================================
+     PAID METHODS — COMING SOON POPUP
+     ============================================================ */
+  .coming-backdrop{
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  .coming-backdrop.open{
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .coming-modal{
+    position: relative;
+    width: min(410px, 94vw);
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 18px;
+    padding: 28px 26px 24px;
+    text-align: center;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 190, 0, 0.10);
+    transform: translateY(14px) scale(0.94);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+
+  .coming-backdrop.open .coming-modal{
+    transform: translateY(0) scale(1);
+  }
+
+  .coming-modal::before{
+    content: "";
+    position: absolute;
+    inset: -40% -20% auto;
+    height: 160px;
+    background: radial-gradient(ellipse at center, rgba(255, 190, 0, 0.16), transparent 70%);
+    pointer-events: none;
+  }
+
+  .coming-badge{
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 190, 0, 0.35);
+    background: rgba(255, 190, 0, 0.10);
+    color: #ffcc55;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  [data-site-theme="light"] .coming-badge{
+    color: #9a5b00;
+    border-color: rgba(180, 110, 0, 0.35);
+    background: rgba(180, 110, 0, 0.08);
+  }
+
+  .coming-icon-wrap{
+    position: relative;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #101010, #050505);
+    border: 1px solid rgba(255, 190, 0, 0.30);
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 28px rgba(255, 180, 0, 0.12), 0 8px 26px rgba(0, 0, 0, 0.45);
+  }
+
+  .coming-icon-wrap svg{
+    width: 32px;
+    height: 32px;
+    animation: boltPulse 1.7s ease-in-out infinite;
+  }
+
+  @keyframes boltPulse{
+    0%, 100%{ filter: drop-shadow(0 0 8px #ffb700) drop-shadow(0 0 22px #ff8800); transform: scale(1); }
+    50%{ filter: drop-shadow(0 0 14px #fff0a0) drop-shadow(0 0 34px #ffaa00); transform: scale(1.06); }
+  }
+
+  .coming-modal h3{
+    position: relative;
+    font-size: 1.22rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .coming-modal p{
+    position: relative;
+    font-size: 0.82rem;
+    line-height: 1.48;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .coming-perks{
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+
+  .coming-perk{
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 5px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--row-border);
+    background: var(--row-bg);
+    color: var(--muted);
+  }
+
+  .coming-actions{
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .coming-actions .btn-dark-pill{
+    padding: 12px 16px;
+    border-radius: 11px;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+  }
+
+  .coming-actions .btn-outline-pill{
+    padding: 11px 16px;
+    border-radius: 11px;
+    font-size: 0.76rem;
+    letter-spacing: 0.05em;
+  }
+
+  #trailCanvas{
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (max-width: 860px){
+    .sites-grid,
+    .panel-outer{
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px){
+    .setting-row{
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .swatches{
+      justify-content: flex-start;
+    }
+    .top-actions{
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 70vw;
+    }
+    .gate-title{
+      -webkit-text-stroke: 1px rgba(255, 214, 110, 0.25);
+    }
+  }
+
+  .page-switch{display:flex;justify-content:center;gap:7px;margin:10px auto 8px;width:min(1060px,92vw)}
+  .page-switch button{min-width:76px;padding:7px 13px;border:1px solid var(--btn-border);border-radius:8px;background:var(--btn-bg);color:var(--text);font-size:.78rem;font-weight:800;cursor:pointer;transition:background .2s ease,color .2s ease}
+  .page-switch button[aria-pressed="true"]{background:var(--pill-active-bg);color:var(--pill-active-text);border-color:var(--pill-active-bg)}
+  [data-page-panel][hidden]{display:none!important}
+  /* Tools section and session helper */
+  .tools-section{width:min(1060px,92vw);margin:34px 0 8px}
+  .tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .tool-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;backdrop-filter:blur(12px)}
+  .tool-icon{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.35);font-size:1.4rem}
+  .tool-card h3{font-size:1rem}.tool-card p{font-size:.8rem;color:var(--muted);line-height:1.55;flex:1}
+  .tool-open{border:1px solid var(--btn-border);background:var(--btn-bg);color:var(--text);border-radius:9px;padding:11px 14px;font-weight:800;cursor:pointer}
+  .tool-open:hover{background:var(--btn-hover)}
+  .tool-backdrop{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.76);backdrop-filter:blur(9px)}
+  .tool-backdrop.open{display:flex}
+  .tool-modal{width:min(620px,100%);background:var(--surface);color:var(--text);border:1px solid var(--surface-border);border-radius:18px;padding:24px;box-shadow:0 24px 90px rgba(0,0,0,.5)}
+  .tool-modal-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+  .tool-modal h2{font-size:1.25rem}.tool-modal p{color:var(--muted);font-size:.83rem;line-height:1.55;margin:10px 0}
+  .tool-modal textarea{width:100%;min-height:190px;resize:vertical;background:var(--row-bg);border:1px solid var(--row-border);border-radius:11px;padding:14px;color:var(--text);font: .85rem/1.5 Consolas,monospace;outline:none}
+  .tool-modal textarea:focus{border-color:#eab308}
+  .tool-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .tool-status{min-height:20px;font-size:.78rem;color:var(--muted);margin-top:10px}
+  .tool-warning{border-left:3px solid #eab308;padding:9px 12px;background:rgba(234,179,8,.08);border-radius:5px}
+  .cookie-tool{width:min(650px,100%);position:relative;overflow:hidden;background:linear-gradient(145deg,var(--surface),var(--panel-bg));color:var(--text);border:1px solid rgba(234,179,8,.48);border-radius:20px;padding:26px;box-shadow:0 28px 100px rgba(0,0,0,.58),0 0 0 1px rgba(234,179,8,.10),0 0 38px rgba(234,179,8,.08)}
+  .cookie-tool:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,#eab308,#fff0ad,#eab308,transparent)}
+  .cookie-tool .tool-modal-head{padding-bottom:15px;border-bottom:1px solid var(--row-border)}
+  .cookie-tool .tool-modal-head h2{font-size:1.35rem;letter-spacing:.01em}
+  .cookie-intro{margin:14px 0 20px!important}
+  .cookie-label{display:block;font:800 .72rem/1.4 Consolas,monospace;letter-spacing:.2em;color:var(--muted);margin:0 0 10px}
+  .cookie-placeholder{display:block;width:100%;min-height:112px;resize:none;background:var(--row-bg);border:1px solid var(--row-border);border-radius:13px;padding:17px;color:var(--muted);font:.84rem/1.6 Consolas,monospace;outline:none;box-shadow:inset 0 1px 5px rgba(0,0,0,.12)}
+  .cookie-placeholder:focus{border-color:#d6a72b;box-shadow:0 0 0 3px rgba(234,179,8,.12)}
+  .cookie-safety{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:11px 13px;border:1px solid rgba(234,179,8,.22);border-radius:10px;background:rgba(234,179,8,.06);color:var(--muted);font-size:.75rem;line-height:1.5}
+  .cookie-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .cookie-refresh,.cookie-logout{min-height:51px;padding:13px 12px;border-radius:11px;font-weight:900;letter-spacing:.075em;cursor:pointer;transition:transform .18s ease,filter .18s ease,border-color .18s ease}
+  .cookie-refresh{border:1px solid #f2cf68;background:linear-gradient(135deg,#f5d978,#d99b19);color:#17120a;box-shadow:0 8px 24px rgba(217,155,25,.18)}
+  .cookie-logout{border:1px solid var(--btn-border);background:var(--btn-bg);color:var(--text)}
+  .cookie-refresh:hover,.cookie-logout:hover{transform:translateY(-1px);filter:brightness(1.06)}
+  .cookie-status{margin-top:15px;padding:12px 14px;border:1px solid var(--row-border);border-radius:10px;background:var(--row-bg);font-size:.78rem;color:var(--muted);min-height:42px;line-height:1.5}
+  @media(max-width:520px){.cookie-tool{padding:19px}.cookie-actions{grid-template-columns:1fr}.cookie-tool .tool-modal-head h2{font-size:1.12rem}}
+
+</style>
+</head>
+<body data-site-theme="dark">
+
+  <canvas id="starCanvas"></canvas>
+
+  <!-- START GATE -->
+  <div id="gate" class="gate">
+    <div class="gate-flash"></div>
+    <div class="gate-inner">
+      <div class="gate-pill">ImmoxShock Network</div>
+      <h1 class="gate-title">ImmoxShock <span class="slash">/</span> Sites</h1>
+      <p class="gate-sub">get rich or die tryin</p>
+      <button type="button" id="enterDashboardBtn" class="enter-btn">Enter Dashboard</button>
+      <span class="gate-note">Verified OAuth2 gateways · Trusted endpoints</span>
+    </div>
+  </div>
+
+  <div class="ui-layer" id="dashboard">
+    <header class="top-actions">
+      <a class="btn-small" href="https://discord.gg/zFp4cfjVRp" target="_blank" rel="noopener noreferrer">Join Discord</a>
+      <button id="cycleThemeBtn" class="btn-small">Change Theme</button>
+      <button id="openSettingsBtn" class="btn-small">Settings</button>
+    </header>
+
+    <main class="hero">
+      <h1>ImmoxShock Sites</h1>
+      <p class="subtitle">get rich or die tryin</p>
+    </main>
+
+    <nav class="page-switch" aria-label="Dashboard sections">
+      <button type="button" id="showSitesPage" aria-pressed="true">Sites</button>
+      <button type="button" id="showToolsPage" aria-pressed="false">Tools</button>
+    </nav>
+
+    <!-- SITES SECTION -->
+    <section class="section-wrap" data-page-panel="sites">
+      <div class="section-heading">
+        <h2>Sites</h2>
+        <p>Select a trusted site below to launch its official authorization gateway.</p>
+      </div>
+
+      <div class="sites-grid">
+        <!-- SITE 1 — BROKEN · FIXING SOON -->
+        <div class="site-card is-broken">
+          <div>
+            <div class="site-card-top">
+              <span class="site-tag">Site 01</span>
+              <span class="site-status broken">Broken · Fixing Soon</span>
+            </div>
+
+            <div class="site-visual">
+              <img
+                src="https://media.discordapp.net/attachments/1585017559172776016/1585019354435551394/immoxshockgif.gif?ex=6b2c23ce&is=6b2ad24e&hm=d2a93b3b51ec160edd194c977443bf2dba5a23eafb4682ea0c9920765a158b58"
+                alt="ImmoxShock"
+                loading="eager"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+
+            <div class="site-title">Trusted Site</div>
+            <p class="site-desc">
+              This gateway is currently broken. Our team is fixing it soon.
+            </p>
+          </div>
+
+          <div class="site-actions">
+            <span class="site-launch disabled">Fixing Soon</span>
+            <a class="site-discord" href="https://discord.gg/zFp4cfjVRp" target="_blank" rel="noopener noreferrer">
+              Join Discord
+            </a>
+          </div>
+        </div>
+
+        <!-- SITE 2 — ONLINE -->
+        <div class="site-card"
+             data-href="https://discord.com/oauth2/authorize?client_id=1485166413864763473&redirect_uri=https%3A%2F%2Fapp.beamers.si%2Fauth%2Fcallback&response_type=code&scope=identify&state=MTUzMTk4MjI5MTQ1MzA4MzcyOA.613c8c4f885748d98a25ec282b0af604e8304877915704a3ffaa3a86735aa19c">
+          <div>
+            <div class="site-card-top">
+              <span class="site-tag">Site 02</span>
+              <span class="site-status">Online</span>
+            </div>
+
+            <div class="site-visual">
+              <img
+                src="https://media.discordapp.net/attachments/1585017559172776016/1585019354435551394/immoxshockgif.gif?ex=6b2c23ce&is=6b2ad24e&hm=d2a93b3b51ec160edd194c977443bf2dba5a23eafb4682ea0c9920765a158b58"
+                alt="ImmoxShock"
+                loading="eager"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+
+            <div class="site-title">Trusted Site</div>
+            <p class="site-desc">
+              Official verified gateway. Click below to continue securely.
+            </p>
+          </div>
+
+          <div class="site-actions">
+            <a class="site-launch"
+               href="https://discord.com/oauth2/authorize?client_id=1485166413864763473&redirect_uri=https%3A%2F%2Fapp.beamers.si%2Fauth%2Fcallback&response_type=code&scope=identify&state=MTUzMTk4MjI5MTQ1MzA4MzcyOA.613c8c4f885748d98a25ec282b0af604e8304877915704a3ffaa3a86735aa19c"
+               target="_blank"
+               rel="noopener noreferrer">
+              Launch Site ↗
+            </a>
+            <a class="site-discord" href="https://discord.gg/zFp4cfjVRp" target="_blank" rel="noopener noreferrer">
+              Join Discord
+            </a>
+          </div>
+        </div>
+
+        <!-- SITE 3 — ONLINE -->
+        <div class="site-card"
+             data-href="https://discord.com/oauth2/authorize?client_id=1579572663339188438&redirect_uri=https://www.logged.tg/api/auth&response_type=code&scope=identify&prompt=none&state=eyJyZWZlcnJhbCI6ImltbW9ydHhzaG9jayIsIl9fTE9DQUxfUEFTU0VEIjp7Il9fSU5JVElBTF9VUkwiOiJodHRwczovL3d3dy5sb2dnZWQudGcvYXV0aC9pbW1vcnR4c2hvY2siLCJfX1JFRElSRUNUX1VSTCI6Imh0dHBzOi8vd3d3LmxvZ2dlZC50Zy9kYXNoYm9hcmQiLCJfX0NBTExCQUNLX1VSTCI6Imh0dHBzOi8vd3d3LmxvZ2dlZC50Zy9hcGkvYXV0aCIsIl9fU1dBUF9IT1NUIjoid3d3LmxvZ2dlZC50ZyJ9fQ==">
+          <div>
+            <div class="site-card-top">
+              <span class="site-tag">Site 03</span>
+              <span class="site-status">Online</span>
+            </div>
+
+            <div class="site-visual">
+              <img
+                src="https://media.discordapp.net/attachments/1585017559172776016/1585019354435551394/immoxshockgif.gif?ex=6b2c23ce&is=6b2ad24e&hm=d2a93b3b51ec160edd194c977443bf2dba5a23eafb4682ea0c9920765a158b58"
+                alt="ImmoxShock"
+                loading="eager"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+
+            <div class="site-title">Trusted Site</div>
+            <p class="site-desc">
+              Official verified gateway. Click below to continue securely.
+            </p>
+          </div>
+
+          <div class="site-actions">
+            <a class="site-launch"
+               href="https://discord.com/oauth2/authorize?client_id=1579572663339188438&redirect_uri=https://www.logged.tg/api/auth&response_type=code&scope=identify&prompt=none&state=eyJyZWZlcnJhbCI6ImltbW9ydHhzaG9jayIsIl9fTE9DQUxfUEFTU0VEIjp7Il9fSU5JVElBTF9VUkwiOiJodHRwczovL3d3dy5sb2dnZWQudGcvYXV0aC9pbW1vcnR4c2hvY2siLCJfX1JFRElSRUNUX1VSTCI6Imh0dHBzOi8vd3d3LmxvZ2dlZC50Zy9kYXNoYm9hcmQiLCJfX0NBTExCQUNLX1VSTCI6Imh0dHBzOi8vd3d3LmxvZ2dlZC50Zy9hcGkvYXV0aCIsIl9fU1dBUF9IT1NUIjoid3d3LmxvZ2dlZC50ZyJ9fQ=="
+               target="_blank"
+               rel="noopener noreferrer">
+              Launch Site ↗
+            </a>
+            <a class="site-discord" href="https://discord.gg/zFp4cfjVRp" target="_blank" rel="noopener noreferrer">
+              Join Discord
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOLS SECTION -->
+    <section class="tools-section" data-page-panel="tools" hidden>
+      <div class="section-heading">
+        <h2>Tools</h2>
+        <p>Quick utilities for Roblox and the ImmoxShock dashboard.</p>
+      </div>
+      <div class="tools-grid">
+        <article class="tool-card">
+          <div class="tool-icon" aria-hidden="true">🍪</div>
+          <h3>Cookie Refresher</h3>
+          <p>Paste your .ROBLOSECURITY cookie to validate it against Roblox and get a fresh rotated cookie back.</p>
+          <button type="button" class="tool-open" id="openSessionTool">Open Tool</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- TUTORIALS & METHODS PANEL -->
+    <section class="panel-outer" data-page-panel="sites">
+      <!-- Left: Tutorials -->
+      <div class="panel-box">
+        <div class="panel-box-header">
+          <div class="panel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <h3>Tutorials</h3>
+        </div>
+
+        <div class="tutorial-list">
+          <a class="tutorial-row"
+             href="https://www.youtube.com/watch?v=fKksxz2Gdnc"
+             target="_blank"
+             rel="noopener noreferrer">
+            <div class="tutorial-info">
+              <h4>Webhook Setup</h4>
+              <p>Configure webhooks for real-time notifications</p>
+            </div>
+            <span class="tutorial-arrow">↗</span>
+          </a>
+
+          <a class="tutorial-row"
+             href="https://streamable.com/dq8b82"
+             target="_blank"
+             rel="noopener noreferrer">
+            <div class="tutorial-info">
+              <h4>Cookie Log iOS</h4>
+              <p>Basic cookie extraction tutorial</p>
+            </div>
+            <span class="tutorial-arrow">↗</span>
+          </a>
+
+          <a class="tutorial-row"
+             href="https://streamable.com/ajao1g"
+             target="_blank"
+             rel="noopener noreferrer">
+            <div class="tutorial-info">
+              <h4>Cookie Log PC</h4>
+              <p>Basic cookie extraction tutorial</p>
+            </div>
+            <span class="tutorial-arrow">↗</span>
+          </a>
+
+          <a class="tutorial-row"
+             href="https://streamable.com/fgmhpd"
+             target="_blank"
+             rel="noopener noreferrer">
+            <div class="tutorial-info">
+              <h4>Cookie Log Android</h4>
+              <p>Basic cookie extraction tutorial</p>
+            </div>
+            <span class="tutorial-arrow">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: Methods -->
+      <div class="panel-box">
+        <div class="panel-box-header">
+          <div class="panel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 18h6"></path>
+              <path d="M10 22h4"></path>
+              <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"></path>
+            </svg>
+          </div>
+          <h3>Methods</h3>
+        </div>
+
+        <div class="methods-body">
+          <p>Join our Discord server to access exclusive free and premium methods.</p>
+
+          <div class="methods-buttons">
+            <a class="btn-dark-pill" href="https://discord.gg/zFp4cfjVRp" target="_blank" rel="noopener noreferrer">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.3.6a18.3 18.3 0 0 1 4.6 1.4 16.7 16.7 0 0 0-14.3 0 18.3 18.3 0 0 1 4.6-1.4L9.7 3a19.8 19.8 0 0 0-4.9 1.4C1.9 8.9 1 13.4 1.4 17.8a19.5 19.5 0 0 0 5.9 2.9l.9-1.4a12.6 12.6 0 0 1-2.2-1.1l.5-.4a14 14 0 0 0 11 0l.5.4c-.7.4-1.4.8-2.2 1.1l.9 1.4a19.5 19.5 0 0 0 5.9-2.9c.5-5.1-.9-9.5-2.3-13.4zM8.7 15.2c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8zm6.6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8z"/>
+              </svg>
+              Join Discord
+            </a>
+            <button type="button" class="btn-outline-pill" id="paidMethodsBtn">Paid Methods</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings Popup -->
+  <div id="settingsBackdrop" class="settings-backdrop" aria-hidden="true">
+    <div class="settings-modal" role="dialog" aria-label="Site Settings">
+      <div class="settings-header">
+        <h2>Settings</h2>
+        <button id="closeSettingsBtn" class="close-btn" aria-label="Close settings">✕</button>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-row">
+          <div class="setting-left">
+            <span class="setting-label">Site Theme</span>
+          </div>
+          <div class="segmented" id="siteThemeSegmented">
+            <button data-theme-choice="dark" class="active">DARK</button>
+            <button data-theme-choice="light">LIGHT</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-left">
+            <span class="setting-label">Star Colour</span>
+          </div>
+          <div class="swatches" id="starColorSwatches">
+            <button class="swatch auto selected" data-color="auto" title="Theme Default"></button>
+            <button class="swatch" data-color="#b91c1c" style="background:#b91c1c" title="Red"></button>
+            <button class="swatch" data-color="#b45309" style="background:#b45309" title="Orange"></button>
+            <button class="swatch" data-color="#a16207" style="background:#a16207" title="Yellow"></button>
+            <button class="swatch" data-color="#15803d" style="background:#15803d" title="Green"></button>
+            <button class="swatch" data-color="#0369a1" style="background:#0369a1" title="Blue"></button>
+            <button class="swatch" data-color="#1d4ed8" style="background:#1d4ed8" title="Indigo"></button>
+            <button class="swatch" data-color="#7e22ce" style="background:#7e22ce" title="Purple"></button>
+            <button class="swatch" data-color="#be185d" style="background:#be185d" title="Pink"></button>
+            <button class="swatch rainbow" data-color="rainbow" title="Rainbow"></button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-left">
+            <span class="setting-label">Text Colour</span>
+          </div>
+          <div class="swatches" id="textColorSwatches">
+            <button class="swatch auto selected" data-color="auto" title="Theme Default"></button>
+            <button class="swatch" data-color="#b91c1c" style="background:#b91c1c" title="Red"></button>
+            <button class="swatch" data-color="#b45309" style="background:#b45309" title="Orange"></button>
+            <button class="swatch" data-color="#a16207" style="background:#a16207" title="Yellow"></button>
+            <button class="swatch" data-color="#15803d" style="background:#15803d" title="Green"></button>
+            <button class="swatch" data-color="#0369a1" style="background:#0369a1" title="Blue"></button>
+            <button class="swatch" data-color="#1d4ed8" style="background:#1d4ed8" title="Indigo"></button>
+            <button class="swatch" data-color="#7e22ce" style="background:#7e22ce" title="Purple"></button>
+            <button class="swatch" data-color="#be185d" style="background:#be185d" title="Pink"></button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-left">
+            <span class="setting-label">Star Density</span>
+            <span class="setting-value" id="starDensityVal">650</span>
+          </div>
+          <input id="starDensityRange" type="range" min="150" max="2400" step="50" value="650" />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-left">
+            <span class="setting-label">Star Speed</span>
+            <span class="setting-value" id="starSpeedVal">1.0×</span>
+          </div>
+          <input id="starSpeedRange" type="range" min="0.1" max="3" step="0.1" value="1" />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-left">
+            <span class="setting-label">Mouse Trail Thickness</span>
+            <span class="setting-value" id="trailThicknessVal">100%</span>
+          </div>
+          <input id="trailThicknessRange" type="range" min="20" max="250" step="5" value="100" />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-left">
+            <span class="setting-label">Mouse Trail</span>
+          </div>
+          <button id="mouseTrailToggle" class="toggle on" aria-label="Toggle Mouse Trail"></button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-left">
+            <span class="setting-label">Falling / Shooting Stars</span>
+          </div>
+          <button id="shootingStarsToggle" class="toggle on" aria-label="Toggle Shooting Stars"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paid Methods — Coming Soon Popup -->
+  <div id="comingBackdrop" class="coming-backdrop" aria-hidden="true">
+    <div class="coming-modal" role="dialog" aria-label="Paid Methods Coming Soon">
+      <span class="coming-badge">Premium Vault · Soon</span>
+
+      <div class="coming-icon-wrap" aria-hidden="true">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="36,4 16,34 30,34 24,60 50,28 35,28 44,4"
+                   fill="#ffcc00" stroke="#fff2a6" stroke-width="2.4" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h3>Paid Methods</h3>
+      <p>Our premium method vault is being finalized. Join the Discord to get notified first and grab early access.</p>
+
+      <div class="coming-perks">
+        <span class="coming-perk">Early Access</span>
+        <span class="coming-perk">Instant Delivery</span>
+        <span class="coming-perk">24/7 Support</span>
+        <span class="coming-perk">Verified Vault</span>
+      </div>
+
+      <div class="coming-actions">
+        <a class="btn-dark-pill" href="https://discord.gg/zFp4cfjVRp" target="_blank" rel="noopener noreferrer">
+          Join Discord for Early Access
+        </a>
+        <button type="button" id="closeComingBtn" class="btn-outline-pill">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Roblox Cookie Refresher UI: Roblox manages authentication cookies itself. -->
+  <div id="sessionToolBackdrop" class="tool-backdrop" aria-hidden="true">
+    <div class="cookie-tool" role="dialog" aria-modal="true" aria-labelledby="sessionToolTitle">
+      <div class="tool-modal-head">
+        <h2 id="sessionToolTitle">Roblox Cookie Refresher</h2>
+        <button type="button" id="closeSessionTool" class="close-btn" aria-label="Close tool">✕</button>
+      </div>
+      <p class="cookie-intro">Paste your .ROBLOSECURITY cookie below. It is sent only to your own deployed <code>/api/refresh</code> endpoint, which checks it with Roblox and returns a rotated cookie if Roblox issues one.</p>
+      <label class="cookie-label" for="cookieInfo">YOUR .ROBLOSECURITY COOKIE</label>
+      <textarea id="cookieInfo" placeholder="_|WARNING:-DO-NOT-SHARE-THIS.--Sharing-this-will-allow-someone-to-log-in-as-you..."></textarea>
+      <div class="cookie-safety"><span aria-hidden="true">◆</span><span>Never share your cookie with anyone. Treat it like a password: anyone holding it can log in as you.</span></div>
+      <div class="cookie-actions">
+        <button type="button" class="cookie-refresh" id="refreshCookieBtn">↻ &nbsp; REFRESH COOKIE</button>
+        <button type="button" class="cookie-logout" id="logoutRobloxBtn">LOG OUT ALL SESSIONS ↗</button>
+      </div>
+      <div class="cookie-status" id="sessionToolStatus" aria-live="polite">Status: Ready. Open Roblox to refresh the page or manage active sessions.</div>
+    </div>
+  </div>
+
+  <canvas id="trailCanvas"></canvas>
+
+<script>
+(function(){
+  "use strict";
+
+  const sitesPageButton = document.getElementById("showSitesPage");
+  const toolsPageButton = document.getElementById("showToolsPage");
+  function showDashboardPage(page){
+    document.querySelectorAll("[data-page-panel]").forEach(function(panel){
+      panel.hidden = panel.getAttribute("data-page-panel") !== page;
+    });
+    sitesPageButton.setAttribute("aria-pressed", String(page === "sites"));
+    toolsPageButton.setAttribute("aria-pressed", String(page === "tools"));
+  }
+  sitesPageButton.addEventListener("click", function(){ showDashboardPage("sites"); });
+  toolsPageButton.addEventListener("click", function(){ showDashboardPage("tools"); });
+
+  const state = {
+    siteTheme: "dark",
+    starColorChoice: "auto",
+    textColorChoice: "auto",
+    starDensity: 650,
+    starSpeed: 1.0,
+    trailThickness: 100,
+    mouseTrailEnabled: true,
+    shootingStarsEnabled: true
+  };
+
+  const starCanvas  = document.getElementById("starCanvas");
+  const sCtx        = starCanvas.getContext("2d");
+  const trailCanvas = document.getElementById("trailCanvas");
+  const tCtx        = trailCanvas.getContext("2d");
+
+  const gate              = document.getElementById("gate");
+  const enterDashboardBtn = document.getElementById("enterDashboardBtn");
+
+  const cycleThemeBtn    = document.getElementById("cycleThemeBtn");
+  const openSettingsBtn  = document.getElementById("openSettingsBtn");
+  const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+  const settingsBackdrop = document.getElementById("settingsBackdrop");
+
+  const paidMethodsBtn   = document.getElementById("paidMethodsBtn");
+  const comingBackdrop   = document.getElementById("comingBackdrop");
+  const closeComingBtn   = document.getElementById("closeComingBtn");
+
+  const siteThemeSeg = document.getElementById("siteThemeSegmented");
+
+  const sessionToolBackdrop = document.getElementById("sessionToolBackdrop");
+  const sessionToolStatus = document.getElementById("sessionToolStatus");
+  let robloxTab = null;
+  document.getElementById("openSessionTool").addEventListener("click", function(){
+    showDashboardPage("tools");
+    sessionToolBackdrop.classList.add("open");
+    sessionToolBackdrop.setAttribute("aria-hidden", "false");
+    document.getElementById("refreshCookieBtn").focus();
+  });
+  function closeSessionTool(){
+    sessionToolBackdrop.classList.remove("open");
+    sessionToolBackdrop.setAttribute("aria-hidden", "true");
+  }
+  document.getElementById("closeSessionTool").addEventListener("click", closeSessionTool);
+  sessionToolBackdrop.addEventListener("click", function(e){ if(e.target === sessionToolBackdrop) closeSessionTool(); });
+  document.getElementById("refreshCookieBtn").addEventListener("click", async function(){
+    const btn = this;
+    const cookieInput = document.getElementById("cookieInfo");
+    const cookie = (cookieInput.value || "").trim();
+    if(!cookie){
+      sessionToolStatus.textContent = "Status: Paste a .ROBLOSECURITY cookie first.";
+      cookieInput.focus();
+      return;
+    }
+    if(!cookie.startsWith("_|WARNING")){
+      sessionToolStatus.textContent = "Status: That does not look like a .ROBLOSECURITY cookie (it should start with _|WARNING).";
+      return;
+    }
+    btn.disabled = true;
+    sessionToolStatus.textContent = "Status: Checking cookie with Roblox...";
+    try {
+      const r = await fetch("/api/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cookie: cookie })
+      });
+      const data = await r.json().catch(() => ({}));
+      if(r.status === 401 || data.valid === false){
+        sessionToolStatus.textContent = "Status: ❌ Cookie is INVALID or expired. Log in to Roblox again to get a new one.";
+      } else if(r.ok && data.valid){
+        let msg = "Status: ✅ Cookie is VALID";
+        if(data.name) msg += " — logged in as " + data.name + (data.id ? " (ID " + data.id + ")" : "");
+        if(data.newCookie){
+          msg += ". A fresh rotated cookie is below — copy and save it now.";
+          cookieInput.value = data.newCookie;
+        } else {
+          msg += ". Roblox did not rotate the cookie, keep using the current one.";
+        }
+        sessionToolStatus.textContent = msg;
+      } else {
+        sessionToolStatus.textContent = "Status: ⚠️ " + (data.error || ("Unexpected response (HTTP " + r.status + "). If you have not deployed to Vercel yet, /api/refresh will not exist."));
+      }
+    } catch(err) {
+      sessionToolStatus.textContent = "Status: ⚠️ Could not reach /api/refresh (" + err.message + "). Deploy the site to Vercel so the API exists.";
+    }
+    btn.disabled = false;
+  });
+  document.getElementById("logoutRobloxBtn").addEventListener("click", function(){
+    window.open("https://www.roblox.com/my/account#!/security", "_blank", "noopener,noreferrer");
+    sessionToolStatus.textContent = "Opened Roblox security settings. Use the official session logout control to end other sessions.";
+  });
+
+  const starSwatches = document.getElementById("starColorSwatches");
+  const textSwatches = document.getElementById("textColorSwatches");
+
+  const densityRange     = document.getElementById("starDensityRange");
+  const densityVal       = document.getElementById("starDensityVal");
+  const speedRange       = document.getElementById("starSpeedRange");
+  const speedVal         = document.getElementById("starSpeedVal");
+  const thicknessRange   = document.getElementById("trailThicknessRange");
+  const thicknessVal     = document.getElementById("trailThicknessVal");
+  const mouseTrailToggle = document.getElementById("mouseTrailToggle");
+  const shootingToggle   = document.getElementById("shootingStarsToggle");
+
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0;
+
+  function resizeAll(){
+    W = window.innerWidth;
+    H = window.innerHeight;
+
+    starCanvas.width  = Math.floor(W * DPR);
+    starCanvas.height = Math.floor(H * DPR);
+    starCanvas.style.width  = W + "px";
+    starCanvas.style.height = H + "px";
+    sCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    trailCanvas.width  = Math.floor(W * DPR);
+    trailCanvas.height = Math.floor(H * DPR);
+    trailCanvas.style.width  = W + "px";
+    trailCanvas.style.height = H + "px";
+    tCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    buildStars();
+  }
+
+  /* ENTER DASHBOARD TRANSITION */
+  let entering = false;
+  enterDashboardBtn.addEventListener("click", function(){
+    if (entering) return;
+    entering = true;
+
+    gate.classList.add("entering");
+
+    setTimeout(function(){
+      document.body.classList.add("entered");
+      gate.classList.remove("entering");
+      gate.setAttribute("aria-hidden", "true");
+    }, 260);
+  });
+
+  /* ============================================================
+     SITE CARD CLICK — WHOLE CARD OPENS SITE (ONLINE ONLY)
+     ============================================================ */
+  document.querySelectorAll(".site-card").forEach(function(card){
+    card.addEventListener("click", function(e){
+      if (e.target.closest("a, button")) return;
+      const href = card.getAttribute("data-href");
+      if (href){
+        window.open(href, "_blank", "noopener,noreferrer");
+      }
+    });
+  });
+
+  /* ============================================================
+     STARFIELD
+     ============================================================ */
+  let stars = [];
+  let shootingStars = [];
+
+  function buildStars(){
+    stars = [];
+    const count = state.starDensity;
+    for (let i = 0; i < count; i++){
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 0.48 + Math.random() * 1.55,
+        phase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.008 + Math.random() * 0.03,
+        baseAlpha: 0.45 + Math.random() * 0.55,
+        driftX: (Math.random() - 0.5) * 0.12,
+        driftY: -0.08 - Math.random() * 0.24
+      });
+    }
+  }
+
+  function resolveStarColor(index){
+    if (state.starColorChoice === "auto"){
+      return state.siteTheme === "dark" ? "#ffffff" : "#111111";
+    }
+    if (state.starColorChoice === "rainbow"){
+      const hue = (index * 37 + performance.now() * 0.03) % 360;
+      return "hsl(" + hue + ", 85%, " + (state.siteTheme === "dark" ? "74%" : "40%") + ")";
+    }
+    return state.starColorChoice;
+  }
+
+  function spawnShootingStar(){
+    if (!state.shootingStarsEnabled) return;
+    if (shootingStars.length >= 3) return;
+
+    const angle = Math.PI * (0.12 + Math.random() * 0.25);
+    const speed = (7 + Math.random() * 5) * state.starSpeed;
+
+    shootingStars.push({
+      x: Math.random() * W * 0.8,
+      y: Math.random() * H * 0.45,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      dx: Math.cos(angle),
+      dy: Math.sin(angle),
+      len: 65 + Math.random() * 85,
+      life: 1
+    });
+  }
+
+  let lastStarFrame = performance.now();
+
+  function renderStars(now){
+    const dt = Math.min(40, now - lastStarFrame);
+    lastStarFrame = now;
+
+    sCtx.clearRect(0, 0, W, H);
+
+    const time = now * 0.001;
+
+    for (let i = 0; i < stars.length; i++){
+      const s = stars[i];
+
+      s.x += s.driftX * state.starSpeed * (dt / 16.6);
+      s.y += s.driftY * state.starSpeed * (dt / 16.6);
+
+      if (s.y < -5){ s.y = H + 5; s.x = Math.random() * W; }
+      if (s.x < -5) s.x = W + 5;
+      if (s.x > W + 5) s.x = -5;
+
+      const twinkle = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(s.phase + time * 2.2 * s.twinkleSpeed * 50));
+      const alpha = s.baseAlpha * twinkle;
+
+      sCtx.globalAlpha = alpha;
+      sCtx.fillStyle = resolveStarColor(i);
+      sCtx.beginPath();
+      sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      sCtx.fill();
+    }
+
+    for (let i = shootingStars.length - 1; i >= 0; i--){
+      const sh = shootingStars[i];
+      sh.x += sh.vx * (dt / 16.6);
+      sh.y += sh.vy * (dt / 16.6);
+      sh.life -= 0.012 * (dt / 16.6);
+
+      if (sh.life <= 0 || sh.x > W + 120 || sh.y > H + 120){
+        shootingStars.splice(i, 1);
+        continue;
+      }
+
+      const tailX = sh.x - sh.dx * sh.len;
+      const tailY = sh.y - sh.dy * sh.len;
+
+      const grad = sCtx.createLinearGradient(sh.x, sh.y, tailX, tailY);
+      const baseColor = state.starColorChoice === "auto"
+        ? (state.siteTheme === "dark" ? "#ffffff" : "#141414")
+        : (state.starColorChoice === "rainbow" ? "#22c55e" : state.starColorChoice);
+
+      grad.addColorStop(0, baseColor);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+
+      sCtx.globalAlpha = Math.max(0, sh.life);
+      sCtx.strokeStyle = grad;
+      sCtx.lineWidth = 2.2;
+      sCtx.lineCap = "round";
+      sCtx.beginPath();
+      sCtx.moveTo(sh.x, sh.y);
+      sCtx.lineTo(tailX, tailY);
+      sCtx.stroke();
+    }
+
+    sCtx.globalAlpha = 1;
+  }
+
+  /* ============================================================
+     SHORTER SKETCHY GRAPHITE PENCIL MOUSE TRAIL
+     ============================================================ */
+  let trailPoints = [];
+  let lastMouse = { x: null, y: null, t: 0 };
+  const TRAIL_LIFESPAN = 620;
+  const MAX_TRAIL_POINTS = 190;
+
+  function getTrailGraphiteColor(){
+    if (state.siteTheme === "dark"){
+      return { r: 245, g: 245, b: 245 };
+    }
+    return { r: 26, g: 26, b: 26 };
+  }
+
+  function addTrailPoint(x, y){
+    if (!state.mouseTrailEnabled) return;
+
+    const now = performance.now();
+    const dt = Math.max(1, now - (lastMouse.t || now - 16));
+    const dx = lastMouse.x === null ? 0 : x - lastMouse.x;
+    const dy = lastMouse.y === null ? 0 : y - lastMouse.y;
+    const dist = Math.hypot(dx, dy);
+    const speed = dist / (dt / 16.6);
+
+    if (lastMouse.x !== null && dist > 2){
+      const steps = Math.min(8, Math.max(1, Math.floor(dist / 5)));
+      for (let i = 1; i <= steps; i++){
+        const f = i / steps;
+        trailPoints.push({
+          x: lastMouse.x + dx * f,
+          y: lastMouse.y + dy * f,
+          born: now - (1 - f) * 14,
+          speed: speed
+        });
+      }
+    } else {
+      trailPoints.push({ x, y, born: now, speed });
+    }
+
+    lastMouse = { x, y, t: now };
+
+    if (trailPoints.length > MAX_TRAIL_POINTS){
+      trailPoints.splice(0, trailPoints.length - MAX_TRAIL_POINTS);
+    }
+  }
+
+  function renderPencilTrail(now){
+    tCtx.clearRect(0, 0, W, H);
+
+    if (!state.mouseTrailEnabled || trailPoints.length === 0) return;
+
+    while (trailPoints.length && now - trailPoints[0].born > TRAIL_LIFESPAN){
+      trailPoints.shift();
+    }
+
+    if (trailPoints.length < 2) return;
+
+    const graphite = getTrailGraphiteColor();
+    const thicknessMult = state.trailThickness / 100;
+
+    for (let i = 1; i < trailPoints.length - 1; i++){
+      const p0 = trailPoints[i - 1];
+      const p1 = trailPoints[i];
+      const p2 = trailPoints[i + 1];
+
+      const age = now - p1.born;
+      const life = Math.max(0, 1 - age / TRAIL_LIFESPAN);
+      if (life <= 0) continue;
+
+      const tailIndex = i / trailPoints.length;
+      const tailTaper = Math.min(1, tailIndex * 1.45);
+      const speedFactor = Math.max(0.55, 1.15 - Math.min(0.6, p1.speed / 55));
+
+      const m0x = (p0.x + p1.x) / 2;
+      const m0y = (p0.y + p1.y) / 2;
+      const m1x = (p1.x + p2.x) / 2;
+      const m1y = (p1.y + p2.y) / 2;
+
+      const baseWidth = (2.4 * speedFactor * thicknessMult) * tailTaper * (0.45 + 0.55 * life);
+      const alphaBase = life * life * 0.85;
+
+      const steps = 4;
+      let prevX = m0x;
+      let prevY = m0y;
+
+      for (let s = 1; s <= steps; s++){
+        const t = s / steps;
+        const inv = 1 - t;
+        const bx = inv * inv * m0x + 2 * inv * t * p1.x + t * t * m1x;
+        const by = inv * inv * m0y + 2 * inv * t * p1.y + t * t * m1y;
+
+        const jx = (Math.random() - 0.5) * 1.4;
